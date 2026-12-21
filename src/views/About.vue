@@ -29,7 +29,7 @@
 import Constants from '../constants.js';
 
 export default {
-  name: 'About',
+  name: 'AboutView',
   data() {
     return {
       HEBREW_LANGUAGE: Constants.HEBREW_LANGUAGE,

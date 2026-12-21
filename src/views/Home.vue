@@ -33,7 +33,7 @@
 <script>
 
 export default {
-  name: 'home',
+  name: 'HomeView',
   data: function(){
     return {
       points_english: [
