@@ -4,14 +4,14 @@
     <main>
       <router-view/>
     </main>
-      <b-navbar fixed="bottom" dir="ltr">
-        <b-navbar-nav>
-          <b-nav-text><span>{{ copyright }} </span></b-nav-text>
-          <b-nav-item href="mailto:resume.reviewer.il@gmail.com">resume-reviewer</b-nav-item>
-          <b-nav-item class="withDivider" @click="changeLanguage(HEBREW_LANGUAGE)">{{ language === HEBREW_LANGUAGE ? 'עברית' : 'Hebrew' }}</b-nav-item>
-          <b-nav-item class="withDivider" @click="changeLanguage(ENGLISH_LANGUAGE)">{{ language === HEBREW_LANGUAGE ? 'אנגלית' : 'English' }}</b-nav-item>
-        </b-navbar-nav>
-      </b-navbar>
+      <footer class="navbar fixed-bottom" dir="ltr">
+        <div class="container-fluid">
+          <span class="navbar-text">{{ copyright }}</span>
+          <a class="nav-link" href="mailto:resume.reviewer.il@gmail.com">resume-reviewer</a>
+          <button type="button" class="nav-link withDivider" @click="changeLanguage(HEBREW_LANGUAGE)">{{ language === HEBREW_LANGUAGE ? 'עברית' : 'Hebrew' }}</button>
+          <button type="button" class="nav-link withDivider" @click="changeLanguage(ENGLISH_LANGUAGE)">{{ language === HEBREW_LANGUAGE ? 'אנגלית' : 'English' }}</button>
+        </div>
+      </footer>
   </div>
 
 </template>
@@ -22,9 +22,11 @@
 
  export default {
      name: 'app',
-     created() {
-       this.HEBREW_LANGUAGE = Constants.HEBREW_LANGUAGE;
-       this.ENGLISH_LANGUAGE = Constants.ENGLISH_LANGUAGE;
+     data() {
+       return {
+         HEBREW_LANGUAGE: Constants.HEBREW_LANGUAGE,
+         ENGLISH_LANGUAGE: Constants.ENGLISH_LANGUAGE
+       };
      },
      components:{
         AppNav
@@ -36,7 +38,7 @@
          });
        },
        getTextDirection: function() {
-         return this.language === Constants.HEBREW_LANGUAGE ? Constants.TEXT_DIRECTION_RTL : '';
+         return this.language === Constants.HEBREW_LANGUAGE ? Constants.TEXT_DIRECTION_RTL : 'ltr';
        }
      },
      computed: {
@@ -44,7 +46,6 @@
           return this.$store.getters.getLanguage;
        },
        copyright() {
-          const copyrightSpan = document.getElementById("copyright");
           const currentYear = new Date().getFullYear();
           return "Copyright © " + currentYear;
        }
@@ -52,6 +53,16 @@
  }
 </script>
   
+<style>
+body {
+  background-color: #24252A;
+}
+#app {
+  min-height: 100vh;
+  padding-bottom: 4rem;
+}
+</style>
+
 <style scoped>
 
 html, body {
@@ -69,7 +80,7 @@ html, body {
   color: white !important;
 }
 
-.nav-link a {
+.nav-link {
   color:white;
   text-decoration: none;
   transition: all 0.3s ease 0s;

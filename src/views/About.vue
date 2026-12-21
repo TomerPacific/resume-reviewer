@@ -30,9 +30,11 @@ import Constants from '../constants.js';
 
 export default {
   name: 'About',
-  created() {
-       this.HEBREW_LANGUAGE = Constants.HEBREW_LANGUAGE;
-       this.ENGLISH_LANGUAGE = Constants.ENGLISH_LANGUAGE;
+  data() {
+    return {
+      HEBREW_LANGUAGE: Constants.HEBREW_LANGUAGE,
+      ENGLISH_LANGUAGE: Constants.ENGLISH_LANGUAGE
+    };
   },
   computed: {
     language() {
@@ -73,7 +75,7 @@ export default {
     color: #0088A9;
   }
 
-  * {
+  .about {
     color: white;
   }
 

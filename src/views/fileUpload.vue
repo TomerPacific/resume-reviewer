@@ -39,19 +39,19 @@
 
 <script>
 
-import firebase from 'firebase';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/auth';
+import 'firebase/compat/storage';
 import Constants from '../constants.js';
 import Utils from '../utils.js';
 
 export default {
     
     name: 'FileUpload',
-    created() {
-       this.HEBREW_LANGUAGE = Constants.HEBREW_LANGUAGE;
-       this.ENGLISH_LANGUAGE = Constants.ENGLISH_LANGUAGE;
-    },
     data: function(){
         return {
+            HEBREW_LANGUAGE: Constants.HEBREW_LANGUAGE,
+            ENGLISH_LANGUAGE: Constants.ENGLISH_LANGUAGE,
             fileToUpload: null,
             isUploading: false,
             uploadValue: 0,
@@ -79,7 +79,7 @@ export default {
             }, () => {
                 this.uploadValue = 100;
                 this.isUploading = false;
-                this.$analytics.logEvent('UserAction', 'FileUpload', 'FileUpload', 3);
+                this.$analytics.logEvent('UserAction', { action: 'FileUpload' });
             });
 
         },

@@ -67,7 +67,7 @@ export default {
 
 
 <style scoped>
-  * {
+  .home {
     color: white;
   }
 

@@ -1,56 +1,53 @@
 <template>
   <header dir="ltr">
-    <b-navbar toggleable="lg">
-    <b-navbar-brand>
-      <img src="../assets/logo.png" id="logo">
-    </b-navbar-brand>
-    <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
-    <b-collapse id="nav-collapse" is-nav>
-      <b-navbar-nav>
-        <b-nav-item to="/">{{ language === HEBREW_LANGUAGE ? 'דף בית' : 'Home' }}</b-nav-item>
-        <b-nav-item to="/about">{{ language === HEBREW_LANGUAGE ? 'אודות' : 'About' }}</b-nav-item>
-        <b-nav-item to="/file">{{ language === HEBREW_LANGUAGE ? 'העלאת קורות חיים' : 'Upload Resume' }}</b-nav-item>
-      </b-navbar-nav>
-
-      <b-navbar-nav class="ml-auto" v-if="!isUserLoggedIn">
-        <b-nav-form action="" method="">
-          <b-form-input class="mr-sm-2" id="username" :placeholder="language === HEBREW_LANGUAGE ? 'אימייל' : 'Email'" v-model="username" type="email"></b-form-input>
-          <b-form-input class="mr-sm-2" id="password" :placeholder="language === HEBREW_LANGUAGE ? 'סיסמא' : 'Password'" v-model="password" type="password"></b-form-input>
-          <b-button variant="outline-primary" class="my-2 my-sm-0" type="submit" :value="language === HEBREW_LANGUAGE ? 'הרשמה' : 'Sign Up'" id="signin_btn" @click="signin">{{ language === HEBREW_LANGUAGE ? 'הרשמה' : 'Sign Up' }}</b-button>
-          <b-button variant="outline-success" class="my-2 my-sm-0" type="submit" :value="language === HEBREW_LANGUAGE ? 'התחברות' : 'Log In'" id="login_btn" @click="login">{{ language === HEBREW_LANGUAGE ? 'התחברות' : 'Log In' }} </b-button>
-        </b-nav-form>
-      </b-navbar-nav>
-
-       <b-navbar-nav class="ml-auto" v-else>
-        <b-nav-form action="" method="">
-           <b-button variant="outline-danger" id="logout_btn" class="my-2 my-sm-0" type="submit" :value="language === HEBREW_LANGUAGE ? 'התנתקות' : 'Logout'" @click="logoutUser">{{ language === HEBREW_LANGUAGE ? 'התנתקות' : 'Logout' }} </b-button>
-        </b-nav-form>
-      </b-navbar-nav>
-    </b-collapse>
-  </b-navbar>
+    <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Main navigation">
+      <div class="container-fluid">
+        <span class="navbar-brand"><img src="../assets/logo.png" id="logo" alt="Resume Reviewer"></span>
+        <button class="navbar-toggler" type="button" :aria-expanded="expanded" aria-controls="nav-collapse" aria-label="Toggle navigation" @click="expanded = !expanded">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div id="nav-collapse" class="collapse navbar-collapse" :class="{ show: expanded }">
+          <ul class="navbar-nav">
+            <li class="nav-item"><router-link class="nav-link" to="/">{{ language === HEBREW_LANGUAGE ? 'דף בית' : 'Home' }}</router-link></li>
+            <li class="nav-item"><router-link class="nav-link" to="/about">{{ language === HEBREW_LANGUAGE ? 'אודות' : 'About' }}</router-link></li>
+            <li class="nav-item"><router-link class="nav-link" to="/file">{{ language === HEBREW_LANGUAGE ? 'העלאת קורות חיים' : 'Upload Resume' }}</router-link></li>
+          </ul>
+          <form v-if="!isUserLoggedIn" class="d-flex flex-wrap gap-2 ms-auto" @submit.prevent="login">
+            <input class="form-control" id="username" :placeholder="language === HEBREW_LANGUAGE ? 'אימייל' : 'Email'" :aria-label="language === HEBREW_LANGUAGE ? 'אימייל' : 'Email'" v-model="username" type="email" autocomplete="email">
+            <input class="form-control" id="password" :placeholder="language === HEBREW_LANGUAGE ? 'סיסמא' : 'Password'" :aria-label="language === HEBREW_LANGUAGE ? 'סיסמא' : 'Password'" v-model="password" type="password" autocomplete="current-password">
+            <button class="btn btn-outline-primary" type="button" id="signin_btn" @click="signin">{{ language === HEBREW_LANGUAGE ? 'הרשמה' : 'Sign Up' }}</button>
+            <button class="btn btn-outline-success" type="submit" id="login_btn">{{ language === HEBREW_LANGUAGE ? 'התחברות' : 'Log In' }}</button>
+          </form>
+          <div v-else class="ms-auto">
+            <button class="btn btn-outline-danger" id="logout_btn" type="button" @click="logoutUser">{{ language === HEBREW_LANGUAGE ? 'התנתקות' : 'Logout' }}</button>
+          </div>
+        </div>
+      </div>
+    </nav>
   </header>
 </template>
 
 <script>
 
-import firebase from 'firebase';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/auth';
 import Constants from '../constants.js';
 import Utils from '../utils.js';
 
 export default {
   name: 'AppNav',
-  created() {
-    this.HEBREW_LANGUAGE = Constants.HEBREW_LANGUAGE;
-    this.ENGLISH_LANGUAGE = Constants.ENGLISH_LANGUAGE;
-  },
-  mounted: function() {
-    this.userNameInput =  document.getElementById('username');
-    this.passwordInput = document.getElementById('password');
-  },
   data: function() {
     return {
+        HEBREW_LANGUAGE: Constants.HEBREW_LANGUAGE,
+        ENGLISH_LANGUAGE: Constants.ENGLISH_LANGUAGE,
+        expanded: false,
         username: null,
         password: null,
+    }
+  },
+  watch: {
+    $route() {
+      this.expanded = false;
     }
   },
   methods : {
@@ -69,14 +66,14 @@ export default {
         return;
       }
 
-      Utils.removeClassFromElement(this.userNameInput, 'invalid_input');
-      Utils.removeClassFromElement(this.passwordInput, 'invalid_input');
+      document.getElementById('username').classList.remove('invalid_input');
+      document.getElementById('password').classList.remove('invalid_input');
 
       let that = this;
       firebase.auth().createUserWithEmailAndPassword(this.username, this.password)
       .then(function(user) {
         that.$store.dispatch('loginUser', {currentUser: user});
-        that.$analytics.logEvent('UserAction', 'Signin', 'Signin', 1);
+        that.$analytics.logEvent('UserAction', { action: 'Signin' });
       },
       function(err) {
         alert(err.message);
@@ -89,14 +86,14 @@ export default {
         return;
       }
 
-      Utils.removeClassFromElement(this.userNameInput, 'invalid_input');
-      Utils.removeClassFromElement(this.passwordInput, 'invalid_input');
+      document.getElementById('username').classList.remove('invalid_input');
+      document.getElementById('password').classList.remove('invalid_input');
 
       let that = this;
       firebase.auth().signInWithEmailAndPassword(this.username, this.password)
       .then(function(user) {
         that.$store.dispatch('loginUser', {currentUser: user});
-        that.$analytics.logEvent('UserAction', 'Login', 'Login', 2);
+        that.$analytics.logEvent('UserAction', { action: 'Login' });
       },
       function(err) {
         alert(Utils.convertLoginError(err, that.language));
@@ -104,8 +101,6 @@ export default {
       });
     },
     resetFormFields: function() {
-      this.userNameInput.value = '';
-      this.passwordInput.value = '';
       this.username = null;
       this.password = null;
     },
@@ -123,16 +118,10 @@ export default {
 </script>
 
 
-<style>
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  background-color: #24252A;
-}
+<style scoped>
 
 header {
+  background-color: #24252A;
   text-align: center;
 }
 #logo {
@@ -151,12 +140,10 @@ header {
   transition: all 0.3s ease 0s;
 }
 
-.invalid_input {
+.form-control.invalid_input {
   border: 2px solid red !important;
 }
 
-.navbar-toggler > .navbar-toggler-icon {
-  background-color: white; 
-}
+
 
 </style>
