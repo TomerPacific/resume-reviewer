@@ -68,18 +68,20 @@ export default {
 
 <style scoped>
   .home {
+    display: flow-root;
+    margin-top: 5.5%;
     color: white;
-  }
-
-  .home {
-    margin-top: 5%;
-    height: 100%;
     font-size: 1.5rem;
   }
 
+  .home > div {
+    margin-left: 45%;
+    text-align: center;
+  }
+
   #interview {
-    height: 45%;
-    width: 45%;
+    height: auto;
+    width: 45.5%;
     float: left;
     border: 2px solid white;
   }
@@ -98,11 +100,22 @@ export default {
   }
 
   #points li {
-    margin-bottom: 1%;
+    margin-bottom: 1.25rem;
     font-size: 1.2rem;
   }
 
   #points li:hover {
     color: #0088A9;
+  }
+
+  @media (max-width: 767.98px) {
+    #interview {
+      float: none;
+      width: 100%;
+    }
+    .home > div {
+      margin-left: 0;
+      padding: 0 1rem;
+    }
   }
 </style>

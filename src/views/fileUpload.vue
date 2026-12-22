@@ -136,6 +136,9 @@ export default {
 
     input {
         border: 2px solid white;
+        background-color: white;
+        color: #24252A;
+        max-width: 100%;
     }
 
     .success {

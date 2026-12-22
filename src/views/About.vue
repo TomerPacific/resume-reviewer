@@ -68,6 +68,7 @@ export default {
   }
 
   p > a {
+    color: #6ed6ef;
     text-decoration: none;
   }
 

@@ -140,6 +140,33 @@ header {
   transition: all 0.3s ease 0s;
 }
 
+/* Keep the desktop login form on one row; stack it in the mobile menu. */
+@media (min-width: 992px) {
+  .navbar-collapse {
+    min-width: 0;
+  }
+  form {
+    flex-wrap: nowrap !important;
+    align-items: center;
+  }
+  form .form-control {
+    width: clamp(7rem, 14.5vw, 14.5rem);
+    min-width: 0;
+  }
+  form .btn {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 991.98px) {
+  form {
+    padding: 0.5rem 0;
+  }
+  form .form-control {
+    flex: 1 1 100%;
+  }
+}
+
 .form-control.invalid_input {
   border: 2px solid red !important;
 }
