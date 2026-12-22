@@ -1,9 +1,6 @@
-import Vue from 'vue'
-import Vuex from 'vuex';
+import { createStore } from 'vuex';
 
-Vue.use(Vuex);
-
-export const store = new Vuex.Store({
+export const store = createStore({
     state: {
         userLoggedIn: false,
         language: 'Hebrew'
@@ -28,14 +25,14 @@ export const store = new Vuex.Store({
         },
     },
     actions: {
-        logoutUser( {commit}, event) {
-            commit('userLoggedOut', event);
+        logoutUser( {commit}) {
+            commit('userLoggedOut');
         },
         setLanguage( {commit}, payload) {
             commit('setLanguage', payload);
         },
-        loginUser( {commit}, payload) {
-            commit('userLoggedIn', payload);
+        loginUser( {commit}) {
+            commit('userLoggedIn');
         }
     }
 });

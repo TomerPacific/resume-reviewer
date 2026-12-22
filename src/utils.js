@@ -48,9 +48,12 @@ export default {
             let userNameInput = document.getElementById('username');
             let passwordInput = document.getElementById('password');
 
+            userNameInput.classList.remove('invalid_input');
+            passwordInput.classList.remove('invalid_input');
+
             if (!this.validateEmail(userNameInput.value)) {
                 alert(Constants.errors.INVALID_EMAIL);
-                if (!userNameInput.classList.contains('invalid-input')) {
+                if (!userNameInput.classList.contains('invalid_input')) {
                     userNameInput.classList.add('invalid_input');
                 }
                 return false;
@@ -58,10 +61,10 @@ export default {
 
             if (!this.validatePassword(passwordInput.value)) {
                 alert(Constants.errors.INVALID_PASSWORD);
-                if (userNameInput.classList.contains('invalid-input')) {
+                if (userNameInput.classList.contains('invalid_input')) {
                     userNameInput.classList.remove('invalid_input');
                 }
-                if (!passwordInput.classList.contains('invalid-input')) {
+                if (!passwordInput.classList.contains('invalid_input')) {
                     passwordInput.classList.add('invalid_input');
                 }
 
