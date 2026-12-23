@@ -29,8 +29,8 @@
 
 <script>
 
-import firebase from 'firebase/compat/app';
-import 'firebase/compat/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { auth, logUserAction } from '../services/firebase.js';
 import Constants from '../constants.js';
 import Utils from '../utils.js';
 
@@ -53,7 +53,7 @@ export default {
   methods : {
     logoutUser() {
       let that = this;
-      firebase.auth().signOut()
+      signOut(auth)
       .then(function() {
         that.$store.dispatch('logoutUser');
         that.username = null;
@@ -70,10 +70,10 @@ export default {
       document.getElementById('password').classList.remove('invalid_input');
 
       let that = this;
-      firebase.auth().createUserWithEmailAndPassword(this.username, this.password)
+      createUserWithEmailAndPassword(auth, this.username, this.password)
       .then(function(user) {
-        that.$store.dispatch('loginUser', {currentUser: user});
-        that.$analytics.logEvent('UserAction', { action: 'Signin' });
+        that.$store.dispatch('loginUser', {currentUser: user.user});
+        logUserAction('Signin');
       },
       function(err) {
         alert(err.message);
@@ -90,10 +90,10 @@ export default {
       document.getElementById('password').classList.remove('invalid_input');
 
       let that = this;
-      firebase.auth().signInWithEmailAndPassword(this.username, this.password)
+      signInWithEmailAndPassword(auth, this.username, this.password)
       .then(function(user) {
-        that.$store.dispatch('loginUser', {currentUser: user});
-        that.$analytics.logEvent('UserAction', { action: 'Login' });
+        that.$store.dispatch('loginUser', {currentUser: user.user});
+        logUserAction('Login');
       },
       function(err) {
         alert(Utils.convertLoginError(err, that.language));

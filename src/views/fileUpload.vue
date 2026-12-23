@@ -39,9 +39,8 @@
 
 <script>
 
-import firebase from 'firebase/compat/app';
-import 'firebase/compat/auth';
-import 'firebase/compat/storage';
+import { ref, uploadBytesResumable } from 'firebase/storage';
+import { auth, storage, logUserAction } from '../services/firebase.js';
 import Constants from '../constants.js';
 import Utils from '../utils.js';
 
@@ -69,7 +68,7 @@ export default {
         },
         beginUploadingFile: function() {
             this.isUploading = true;
-            const storageRef = firebase.storage().ref(`${this.fileToUpload.name}`).put(this.fileToUpload);
+            const storageRef = uploadBytesResumable(ref(storage, this.fileToUpload.name), this.fileToUpload);
             storageRef.on(`state_changed`, snapshot => {
                 this.uploadValue = (snapshot.bytesTransferred / snapshot.totalBytes)*100;
             }, error => {
@@ -79,12 +78,12 @@ export default {
             }, () => {
                 this.uploadValue = 100;
                 this.isUploading = false;
-                this.$analytics.logEvent('UserAction', { action: 'FileUpload' });
+                logUserAction('FileUpload');
             });
 
         },
         isUserLoggedIn: function() {
-            return (firebase.auth().currentUser && this.$store.getters.isUserLoggedIn);
+            return (auth.currentUser && this.$store.getters.isUserLoggedIn);
         },
         uploadFile: function(event) {
             this.hasError = false;
