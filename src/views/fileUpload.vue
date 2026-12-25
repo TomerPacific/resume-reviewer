@@ -17,7 +17,7 @@
 
             <label v-if="language === ENGLISH_LANGUAGE" for="file" >Choose File:</label>
             <label v-if="language === HEBREW_LANGUAGE" for="file">בחר קובץ:</label>
-            <input type="file" id="file" v-on:change="uploadFile">
+            <input type="file" id="file" :disabled="isUploading" v-on:change="uploadFile">
         </div>
         <p v-if="isUploading">Progress: {{uploadValue.toFixed()+"%"}}</p>
         <p v-if="!isUploading && uploadValue === 100"><i class="fas fa-check fa-3x success"></i></p>
@@ -43,6 +43,7 @@ import { ref, uploadBytesResumable } from 'firebase/storage';
 import { auth, storage, logUserAction } from '../services/firebase.js';
 import Constants from '../constants.js';
 import Utils from '../utils.js';
+import { createResumeUpload } from '../services/resumeUpload.js';
 
 export default {
     
@@ -68,27 +69,38 @@ export default {
         },
         beginUploadingFile: function() {
             this.isUploading = true;
-            const storageRef = uploadBytesResumable(ref(storage, this.fileToUpload.name), this.fileToUpload);
-            storageRef.on(`state_changed`, snapshot => {
-                this.uploadValue = (snapshot.bytesTransferred / snapshot.totalBytes)*100;
-            }, error => {
-                this.errorMessage = Utils.convertFirebaseErrorIntoErrorMessage(error, this.language);
-                this.isUploading = false;
-                this.hasError = true;
-            }, () => {
-                this.uploadValue = 100;
-                this.isUploading = false;
-                logUserAction('FileUpload');
-            });
+            try {
+                const { path, metadata } = createResumeUpload(auth.currentUser.uid, this.fileToUpload);
+                const storageRef = uploadBytesResumable(ref(storage, path), this.fileToUpload, metadata);
+                storageRef.on('state_changed', snapshot => {
+                    this.uploadValue = (snapshot.bytesTransferred / snapshot.totalBytes)*100;
+                }, error => {
+                    this.handleUploadError(error);
+                }, () => {
+                    this.uploadValue = 100;
+                    this.isUploading = false;
+                    logUserAction('FileUpload');
+                });
+            } catch (error) {
+                this.handleUploadError(error);
+            }
 
+        },
+        handleUploadError: function(error) {
+            this.isUploading = false;
+            this.uploadValue = 0;
+            this.hasError = true;
+            this.errorMessage = Utils.convertFirebaseErrorIntoErrorMessage(error, this.language);
         },
         isUserLoggedIn: function() {
             return (auth.currentUser && this.$store.getters.isUserLoggedIn);
         },
         uploadFile: function(event) {
+            if (this.isUploading) return;
             this.hasError = false;
+            this.errorMessage = "";
             this.uploadValue = 0;
-            this.fileToUpload = event.target.files[0];
+            this.fileToUpload = event.target.files[0] || null;
             if (!this.isUserLoggedIn()) {
                 this.hasError = true;
                 this.errorMessage = Utils.convertFileUploadingError(Constants.errors.USER_NOT_LOGGED_IN, this.language);
