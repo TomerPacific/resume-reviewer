@@ -2,39 +2,40 @@ import { createStore } from 'vuex';
 
 export const store = createStore({
     state: {
-        userLoggedIn: false,
+        currentUser: null,
         language: 'Hebrew'
     },
     getters: {
         isUserLoggedIn(state) {
-            return state.userLoggedIn;
+            return state.currentUser !== null;
+        },
+        getCurrentUser(state) {
+            return state.currentUser;
         },
         getLanguage(state) {
             return state.language;
         }
     },
     mutations: {
-        userLoggedOut(state) {
-            state.userLoggedIn = false;
+        setCurrentUser(state, user) {
+            // Keep only the profile information needed by the application.
+            state.currentUser = user ? {
+                uid: user.uid,
+                email: user.email,
+                displayName: user.displayName,
+                photoURL: user.photoURL
+            } : null;
         },
         setLanguage(state, payload) {
             state.language = payload.language;
-        },
-        userLoggedIn(state) {
-            state.userLoggedIn = true;
-        },
+        }
     },
     actions: {
-        logoutUser( {commit}) {
-            commit('userLoggedOut');
+        syncAuthUser({ commit }, user) {
+            commit('setCurrentUser', user);
         },
-        setLanguage( {commit}, payload) {
+        setLanguage({ commit }, payload) {
             commit('setLanguage', payload);
-        },
-        loginUser( {commit}) {
-            commit('userLoggedIn');
         }
     }
 });
-
-

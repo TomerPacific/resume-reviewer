@@ -45,9 +45,6 @@
     "env": {
       "node": true
     },
-    "globals": {
-      "globalThis": "readonly"
-    },
     "extends": [
       "plugin:vue/essential",
       "eslint:recommended"
@@ -57,6 +54,9 @@
     },
     "parserOptions": {
       "parser": "@babel/eslint-parser"
+    },
+    "globals": {
+      "globalThis": "readonly"
     }
   },
   "postcss": {

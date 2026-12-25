@@ -93,7 +93,7 @@ export default {
             this.errorMessage = Utils.convertFirebaseErrorIntoErrorMessage(error, this.language);
         },
         isUserLoggedIn: function() {
-            return (auth.currentUser && this.$store.getters.isUserLoggedIn);
+            return this.$store.getters.isUserLoggedIn;
         },
         uploadFile: function(event) {
             if (this.isUploading) return;

@@ -48,6 +48,9 @@ export default {
   watch: {
     $route() {
       this.expanded = false;
+    },
+    isUserLoggedIn(loggedIn) {
+      if (!loggedIn) this.resetFormFields();
     }
   },
   methods : {
@@ -55,7 +58,6 @@ export default {
       let that = this;
       signOut(auth)
       .then(function() {
-        that.$store.dispatch('logoutUser');
         that.username = null;
         that.password = null;
       });
@@ -71,8 +73,8 @@ export default {
 
       let that = this;
       createUserWithEmailAndPassword(auth, this.username, this.password)
-      .then(function(user) {
-        that.$store.dispatch('loginUser', {currentUser: user.user});
+      .then(function() {
+        that.resetFormFields();
         logUserAction('Signin');
       },
       function(err) {
@@ -91,8 +93,8 @@ export default {
 
       let that = this;
       signInWithEmailAndPassword(auth, this.username, this.password)
-      .then(function(user) {
-        that.$store.dispatch('loginUser', {currentUser: user.user});
+      .then(function() {
+        that.resetFormFields();
         logUserAction('Login');
       },
       function(err) {

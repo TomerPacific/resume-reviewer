@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './services/firebase'
+import { startAuthSync } from './services/authSync.mjs'
 import router from './router'
 import { store } from './store';
 
@@ -12,16 +13,12 @@ import '@fortawesome/fontawesome-free/js/all.js';
 // Bootstrap 5
 import 'bootstrap/dist/css/bootstrap.css'
 
-let app;
-
-onAuthStateChanged(auth, (user) => {
-  if (user) {
-    store.dispatch('loginUser', {currentUser: user});
-  } else {
-    store.dispatch('logoutUser');
-  }
-  if (!app) {
-    app = createApp(App);
+startAuthSync({
+  auth,
+  onAuthStateChanged,
+  store,
+  mountApp() {
+    const app = createApp(App);
     app.use(router);
     app.use(store);
     app.mount('#app');
