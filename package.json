@@ -45,6 +45,9 @@
     "env": {
       "node": true
     },
+    "globals": {
+      "globalThis": "readonly"
+    },
     "extends": [
       "plugin:vue/essential",
       "eslint:recommended"
