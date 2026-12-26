@@ -12,7 +12,7 @@ function setup() {
   const logs = [];
   const context = {
     Constants: { HEBREW_LANGUAGE: 'Hebrew', ENGLISH_LANGUAGE: 'English' },
-    Utils: { areInputFieldsValid: () => true, convertLoginError: () => 'error' },
+    Utils: { areInputFieldsValid: () => ({ valid: true }), convertLoginError: () => 'error', convertLogoutError: () => 'logout error', convertInputError: () => 'invalid' },
     auth: {},
     document: { getElementById: () => ({ classList: { remove() {} } }) },
     signInWithEmailAndPassword: () => Promise.resolve(),
@@ -31,8 +31,7 @@ function setup() {
 for (const method of ['login', 'signin']) {
   test(`${method} clears credentials after successful authentication`, async () => {
     const { state, logs } = setup();
-    state[method]();
-    await Promise.resolve();
+    await state[method]();
     assert.equal(state.username, null);
     assert.equal(state.password, null);
     assert.deepEqual(logs, [method === 'login' ? 'Login' : 'Signin']);
@@ -49,9 +48,64 @@ test('external sign-out clears credentials', () => {
 test('failed login clears credentials and reports error', async () => {
   const { state, context, logs } = setup();
   context.signInWithEmailAndPassword = () => Promise.reject(new Error('failed'));
-  state.login();
-  await Promise.resolve();
+  await state.login();
   assert.equal(state.username, null);
   assert.equal(state.password, null);
   assert.deepEqual(logs, ['error']);
+});
+
+test('pending authentication blocks duplicate login and registration', async () => {
+  const { state, context } = setup();
+  let finish;
+  let calls = 0;
+  context.signInWithEmailAndPassword = () => {
+    calls++;
+    return new Promise(resolve => { finish = resolve; });
+  };
+  context.createUserWithEmailAndPassword = () => { calls++; return Promise.resolve(); };
+  const pending = state.login();
+  assert.equal(state.isAuthenticating, true);
+  await state.login();
+  await state.signin();
+  assert.equal(calls, 1);
+  finish();
+  await pending;
+  assert.equal(state.isAuthenticating, false);
+});
+
+test('failed sign out reports an error and allows retry', async () => {
+  const { state, context, logs } = setup();
+  context.signOut = () => Promise.reject(new Error('failed'));
+  await state.logoutUser();
+  assert.equal(state.isSigningOut, false);
+  assert.deepEqual(logs, ['logout error']);
+  assert.equal(state.username, 'user@example.com');
+  context.signOut = () => Promise.resolve();
+  await state.logoutUser();
+  assert.equal(state.username, null);
+});
+
+test('invalid registration form is marked without starting authentication', async () => {
+  const { state, context, logs } = setup();
+  context.Utils.areInputFieldsValid = () => ({ valid: false, field: 'email' });
+  context.createUserWithEmailAndPassword = () => { throw new Error('unexpected'); };
+  await state.signin();
+  assert.equal(state.invalidField, 'email');
+  assert.equal(state.isAuthenticating, false);
+  assert.deepEqual(logs, ['invalid']);
+});
+
+
+test('login delegates existing credentials to Firebase without registration validation', async () => {
+  const { state, context, logs } = setup();
+  state.password = 'short';
+  context.Utils.areInputFieldsValid = () => { throw new Error('registration validation must not run'); };
+  let received;
+  context.signInWithEmailAndPassword = (auth, email, password) => {
+    received = [email, password];
+    return Promise.resolve();
+  };
+  await state.login();
+  assert.deepEqual(received, ['user@example.com', 'short']);
+  assert.deepEqual(logs, ['Login']);
 });

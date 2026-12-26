@@ -13,13 +13,13 @@
             <li class="nav-item"><router-link class="nav-link" to="/file">{{ language === HEBREW_LANGUAGE ? 'העלאת קורות חיים' : 'Upload Resume' }}</router-link></li>
           </ul>
           <form v-if="!isUserLoggedIn" class="d-flex flex-wrap gap-2 ms-auto" @submit.prevent="login">
-            <input class="form-control" id="username" :placeholder="language === HEBREW_LANGUAGE ? 'אימייל' : 'Email'" :aria-label="language === HEBREW_LANGUAGE ? 'אימייל' : 'Email'" v-model="username" type="email" autocomplete="email">
-            <input class="form-control" id="password" :placeholder="language === HEBREW_LANGUAGE ? 'סיסמא' : 'Password'" :aria-label="language === HEBREW_LANGUAGE ? 'סיסמא' : 'Password'" v-model="password" type="password" autocomplete="current-password">
-            <button class="btn btn-outline-primary" type="button" id="signin_btn" @click="signin">{{ language === HEBREW_LANGUAGE ? 'הרשמה' : 'Sign Up' }}</button>
-            <button class="btn btn-outline-success" type="submit" id="login_btn">{{ language === HEBREW_LANGUAGE ? 'התחברות' : 'Log In' }}</button>
+            <input class="form-control" id="username" :class="{ invalid_input: invalidField === 'email' }" :disabled="isAuthenticating" :placeholder="language === HEBREW_LANGUAGE ? 'אימייל' : 'Email'" :aria-label="language === HEBREW_LANGUAGE ? 'אימייל' : 'Email'" v-model="username" type="email" autocomplete="email">
+            <input class="form-control" id="password" :class="{ invalid_input: invalidField === 'password' }" :disabled="isAuthenticating" :placeholder="language === HEBREW_LANGUAGE ? 'סיסמא' : 'Password'" :aria-label="language === HEBREW_LANGUAGE ? 'סיסמא' : 'Password'" v-model="password" type="password" autocomplete="current-password">
+            <button class="btn btn-outline-primary" type="button" id="signin_btn" :disabled="isAuthenticating" @click="signin">{{ language === HEBREW_LANGUAGE ? 'הרשמה' : 'Sign Up' }}</button>
+            <button class="btn btn-outline-success" type="submit" id="login_btn" :disabled="isAuthenticating">{{ language === HEBREW_LANGUAGE ? 'התחברות' : 'Log In' }}</button>
           </form>
           <div v-else class="ms-auto">
-            <button class="btn btn-outline-danger" id="logout_btn" type="button" @click="logoutUser">{{ language === HEBREW_LANGUAGE ? 'התנתקות' : 'Logout' }}</button>
+            <button class="btn btn-outline-danger" id="logout_btn" :disabled="isSigningOut" type="button" @click="logoutUser">{{ language === HEBREW_LANGUAGE ? 'התנתקות' : 'Logout' }}</button>
           </div>
         </div>
       </div>
@@ -41,6 +41,9 @@ export default {
         HEBREW_LANGUAGE: Constants.HEBREW_LANGUAGE,
         ENGLISH_LANGUAGE: Constants.ENGLISH_LANGUAGE,
         expanded: false,
+        isAuthenticating: false,
+        isSigningOut: false,
+        invalidField: null,
         username: null,
         password: null,
     }
@@ -54,57 +57,52 @@ export default {
     }
   },
   methods : {
-    logoutUser() {
-      let that = this;
-      signOut(auth)
-      .then(function() {
-        that.username = null;
-        that.password = null;
-      });
+    async logoutUser() {
+      if (this.isSigningOut) return;
+      this.isSigningOut = true;
+      try {
+        await signOut(auth);
+        this.resetFormFields();
+      } catch {
+        alert(Utils.convertLogoutError(this.language));
+      } finally {
+        this.isSigningOut = false;
+      }
     },
-    signin: function() {
-
-      if (!Utils.areInputFieldsValid()) {
+    signin() {
+      return this.authenticate(createUserWithEmailAndPassword, 'Signin');
+    },
+    login() {
+      return this.authenticate(signInWithEmailAndPassword, 'Login');
+    },
+    async authenticate(operation, action) {
+      if (this.isAuthenticating) return;
+      // Existing accounts may have credentials that do not meet current registration rules.
+      const result = action === 'Signin'
+        ? Utils.areInputFieldsValid(this.username, this.password)
+        : { valid: true };
+      this.invalidField = result.valid ? null : result.field;
+      if (!result.valid) {
+        alert(Utils.convertInputError(result.field, this.language));
         return;
       }
-
-      document.getElementById('username').classList.remove('invalid_input');
-      document.getElementById('password').classList.remove('invalid_input');
-
-      let that = this;
-      createUserWithEmailAndPassword(auth, this.username, this.password)
-      .then(function() {
-        that.resetFormFields();
-        logUserAction('Signin');
-      },
-      function(err) {
-        alert(err.message);
-        that.resetFormFields();
-      })
-    },
-    login: function() {
-
-      if (!Utils.areInputFieldsValid()) {
+      this.isAuthenticating = true;
+      try {
+        await operation(auth, this.username, this.password);
+      } catch (err) {
+        alert(Utils.convertLoginError(err, this.language));
+        this.resetFormFields();
         return;
+      } finally {
+        this.isAuthenticating = false;
       }
-
-      document.getElementById('username').classList.remove('invalid_input');
-      document.getElementById('password').classList.remove('invalid_input');
-
-      let that = this;
-      signInWithEmailAndPassword(auth, this.username, this.password)
-      .then(function() {
-        that.resetFormFields();
-        logUserAction('Login');
-      },
-      function(err) {
-        alert(Utils.convertLoginError(err, that.language));
-        that.resetFormFields();
-      });
+      this.resetFormFields();
+      logUserAction(action);
     },
     resetFormFields: function() {
       this.username = null;
       this.password = null;
+      this.invalidField = null;
     },
   },
   computed: {

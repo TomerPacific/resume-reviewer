@@ -7,8 +7,8 @@ const extensions = {
 };
 
 // The caller validates the file before creating the upload destination.
-export function createResumeUpload(userId, file, uploadId) {
-    const extension = file && extensions[file.type];
+export function createResumeUpload(userId, file, uploadId, contentType = file && file.type) {
+    const extension = file && extensions[contentType];
     if (!userId || !extension) {
         throw new Error('A user ID and supported file type are required');
     }
@@ -23,7 +23,7 @@ export function createResumeUpload(userId, file, uploadId) {
     return {
         path: `resumes/${userId}/${uploadId}.${extension}`,
         metadata: {
-            contentType: file.type,
+            contentType,
             customMetadata: { originalFileName: file.name }
         }
     };
